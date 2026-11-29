@@ -76,7 +76,9 @@ def test_lambda_handler_runs_start_vote_with_scheduled_jst_date(
             id="report_if_all_voted",
         ),
         pytest.param(
-            "send_reminders", ("dummy-token", "1001", "2000"), id="send_reminders"
+            "send_reminders",
+            ("dummy-token", "1001", "2000", "4003"),
+            id="send_reminders",
         ),
         pytest.param(
             "close_vote", ("dummy-token", "1001", "2000", "4003"), id="close_vote"

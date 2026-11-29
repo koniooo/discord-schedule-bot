@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from dotenv import load_dotenv
 
 from config import get_log_level, get_required_env
-from discord_api import ChannelId, GuildId
+from discord_api import ChannelId, GuildId, UserId
 from jobs import send_reminders
 
 
@@ -14,8 +14,9 @@ def main() -> None:
     token = get_required_env("DISCORD_BOT_TOKEN")
     guild_id = GuildId(get_required_env("DISCORD_GUILD_ID"))
     channel_id = ChannelId(get_required_env("DISCORD_CHANNEL_ID"))
+    master_user_id = UserId(get_required_env("DISCORD_MASTER_USER_ID"))
 
-    send_reminders(token, guild_id, channel_id, datetime.now(UTC))
+    send_reminders(token, guild_id, channel_id, master_user_id, datetime.now(UTC))
 
 
 if __name__ == "__main__":

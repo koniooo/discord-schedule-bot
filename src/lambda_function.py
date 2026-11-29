@@ -47,7 +47,9 @@ def lambda_handler(event: ScheduledJobEvent, _context: object) -> None:
                 token, guild_id, channel_id, master_user_id, datetime.now(UTC)
             )
         case "send_reminders":
-            send_reminders(token, guild_id, channel_id, datetime.now(UTC))
+            send_reminders(
+                token, guild_id, channel_id, master_user_id, datetime.now(UTC)
+            )
         case "close_vote":
             close_vote(token, guild_id, channel_id, master_user_id, datetime.now(UTC))
         case _:

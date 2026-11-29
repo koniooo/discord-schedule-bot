@@ -474,7 +474,9 @@ def test_report_if_all_voted_does_not_mark_vote_when_dm_fails(
 
 
 def run_send_reminders(now: datetime) -> None:
-    send_reminders("dummy-token", GuildId("1001"), ChannelId("2000"), now)
+    send_reminders(
+        "dummy-token", GuildId("1001"), ChannelId("2000"), UserId("4003"), now
+    )
 
 
 def test_send_reminders_dms_each_human_non_voter(
@@ -494,12 +496,15 @@ def test_send_reminders_dms_each_human_non_voter(
         ("post_message", "2101"),
         ("create_dm_channel", "4002"),
         ("post_message", "2102"),
+        ("create_dm_channel", "4003"),
+        ("post_message", "2001"),
     ]
     assert [channel_id for channel_id, _ in fake_discord.posted_messages] == [
         "2101",
         "2102",
+        "2001",
     ]
-    for _, reminder_message in fake_discord.posted_messages:
+    for _, reminder_message in fake_discord.posted_messages[:2]:
         assert (
             "https://discord.com/channels/1001/2000/3000" in reminder_message["content"]
         )
@@ -580,15 +585,18 @@ def test_send_reminders_replies_in_vote_channel_when_a_dm_is_closed(
 
     assert [channel_id for channel_id, _ in fake_discord.posted_messages] == [
         "2102",
+        "2001",
         "2000",
     ]
-    vote_channel_reminder_message = fake_discord.posted_messages[1][1]
+    vote_channel_reminder_message = fake_discord.posted_messages[2][1]
     assert vote_channel_reminder_message.get("message_reference") == {
         "message_id": "3000"
     }
-    # Closed DMs are not errors: no failure line, only the summary and then the reply.
+    # Closed DMs are not errors: no failure line, only the summary, the report
+    # to the master and the reply.
     assert caplog.messages == [
         expected_summary,
+        "Vote 3000 (11/30-12/6): sent the reminder summary to the master",
         "Vote 3000 (11/30-12/6): posted a reminder in the vote channel",
     ]
 
@@ -607,10 +615,12 @@ def test_send_reminders_logs_the_channel_reply_only_after_posting_it(
     with pytest.raises(DiscordApiError):
         run_send_reminders(POLL_EXPIRES_AT - timedelta(days=1))
 
-    # The summary is logged before the reply, so it survives the failed post.
+    # The summary and the master's report come before the reply, so they
+    # survive the failed post.
     assert caplog.messages == [
         "Vote 3000 (11/30-12/6): sent 1/2 reminder DMs; sent to: bob; "
-        "not sent to: Alice (403 Forbidden / Discord code 50007)"
+        "not sent to: Alice (403 Forbidden / Discord code 50007)",
+        "Vote 3000 (11/30-12/6): sent the reminder summary to the master",
     ]
 
 
@@ -630,8 +640,11 @@ def test_send_reminders_replies_once_when_several_dms_fail(
 
     run_send_reminders(POLL_EXPIRES_AT - timedelta(days=1))
 
-    # One reply for all failed DMs, not one per member.
-    assert [channel_id for channel_id, _ in fake_discord.posted_messages] == ["2000"]
+    # The master's report, then one reply for all failed DMs, not one per member.
+    assert [channel_id for channel_id, _ in fake_discord.posted_messages] == [
+        "2001",
+        "2000",
+    ]
     # Nobody got a DM, so the "sent to" part is left out.
     assert (
         "Vote 3000 (11/30-12/6): sent 0/2 reminder DMs; not sent to: "
@@ -673,6 +686,7 @@ def test_send_reminders_continues_after_unexpected_dm_errors(
     # The failed DM doesn't stop the loop, and one reply in the vote channel covers it.
     assert [channel_id for channel_id, _ in fake_discord.posted_messages] == [
         "2102",
+        "2001",
         "2000",
     ]
     [failure_record] = [
@@ -691,6 +705,79 @@ def test_send_reminders_continues_after_unexpected_dm_errors(
     assert (
         "Vote 3000 (11/30-12/6): posted a reminder in the vote channel"
         in caplog.messages
+    )
+
+
+def test_send_reminders_dms_master_the_summary_before_the_channel_reply(
+    fake_discord: FakeDiscord, caplog: pytest.LogCaptureFixture
+) -> None:
+    fake_discord.post_message_errors = {
+        ChannelId("2101"): make_discord_api_error(403, "Forbidden", 50007, None)
+    }
+    caplog.set_level(logging.INFO, logger="jobs")
+
+    run_send_reminders(POLL_EXPIRES_AT - timedelta(days=1))
+
+    # The report follows the reminder DMs and comes before the channel reply.
+    assert fake_discord.calls[-3:] == [
+        ("create_dm_channel", "4003"),
+        ("post_message", "2001"),
+        ("post_message", "2000"),
+    ]
+    # The master gets the same text as the summary log line.
+    summary = (
+        "Vote 3000 (11/30-12/6): sent 1/2 reminder DMs; sent to: bob; "
+        "not sent to: Alice (403 Forbidden / Discord code 50007)"
+    )
+    assert fake_discord.posted_messages[1] == ("2001", {"content": summary})
+    assert caplog.messages == [
+        summary,
+        "Vote 3000 (11/30-12/6): sent the reminder summary to the master",
+        "Vote 3000 (11/30-12/6): posted a reminder in the vote channel",
+    ]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        pytest.param(
+            make_discord_api_error(500, "Internal Server Error", None, None),
+            id="http_error",
+        ),
+        pytest.param(
+            DiscordNetworkError(
+                method="POST",
+                path="/api/v10/channels/2001/messages",
+                reason="TimeoutError: timed out",
+            ),
+            id="no_response",
+        ),
+    ],
+)
+def test_send_reminders_only_logs_when_the_summary_dm_to_master_fails(
+    error: Exception, fake_discord: FakeDiscord, caplog: pytest.LogCaptureFixture
+) -> None:
+    fake_discord.post_message_errors = {ChannelId("2001"): error}
+    caplog.set_level(logging.INFO, logger="jobs")
+
+    # No exception: a failed report must not make Lambda retry and re-send reminders.
+    run_send_reminders(POLL_EXPIRES_AT - timedelta(days=1))
+
+    assert [channel_id for channel_id, _ in fake_discord.posted_messages] == [
+        "2101",
+        "2102",
+    ]
+    [failure_record] = [
+        record
+        for record in caplog.records
+        if record.getMessage()
+        == "Vote 3000 (11/30-12/6): failed to send the reminder summary to the master"
+    ]
+    assert failure_record.levelno == logging.ERROR
+    assert failure_record.exc_info is not None
+    assert (
+        "Vote 3000 (11/30-12/6): sent the reminder summary to the master"
+        not in caplog.messages
     )
 
 

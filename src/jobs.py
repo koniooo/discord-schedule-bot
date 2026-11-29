@@ -213,12 +213,15 @@ def send_reminders(
     token: str,
     guild_id: GuildId,
     channel_id: ChannelId,
+    master_user_id: UserId,
     now: datetime,
 ) -> None:
     """DM a reminder to every human member who hasn't voted.
 
-    If any reminder DM can't be delivered (DMs closed or another error),
-    post one reminder in the vote channel as well.
+    Then DM the master a summary of who got a reminder; a failure there is
+    only logged, so a retry never re-sends the reminders. If any reminder
+    DM can't be delivered (DMs closed or another error), post one reminder
+    in the vote channel as well.
     `now` must be timezone-aware.
     """
     vote = _fetch_latest_vote(token, channel_id)
@@ -275,13 +278,20 @@ def send_reminders(
             for member, error in dm_failures
         )
         member_parts.append(f"not sent to: {failures}")
-    logger.info(
-        "%s sent %d/%d reminder DMs; %s",
-        log_prefix,
-        len(dm_sent_members),
-        len(human_non_voters),
-        "; ".join(member_parts),
+
+    reminder_summary = (
+        f"{log_prefix} sent {len(dm_sent_members)}/{len(human_non_voters)} "
+        f"reminder DMs; {'; '.join(member_parts)}"
     )
+    logger.info("%s", reminder_summary)
+    try:
+        _send_dm(token, master_user_id, MessageCreateRequest(content=reminder_summary))
+    except DiscordApiError, DiscordNetworkError:
+        logger.exception(
+            "%s failed to send the reminder summary to the master", log_prefix
+        )
+    else:
+        logger.info("%s sent the reminder summary to the master", log_prefix)
 
     if dm_failures:
         vote_channel_reminder_message = build_vote_channel_reminder_message(

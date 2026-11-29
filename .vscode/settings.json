@@ -12,6 +12,7 @@
     "confusables",
     "delenv",
     "dotenv",
+    "pycache",
     "pytest",
     "pythonpath",
     "setuptools",

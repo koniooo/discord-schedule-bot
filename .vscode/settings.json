@@ -12,6 +12,7 @@
     "confusables",
     "delenv",
     "dotenv",
+    "fileb",
     "pycache",
     "pytest",
     "pythonpath",

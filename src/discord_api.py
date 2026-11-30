@@ -19,6 +19,8 @@ USER_AGENT = "DiscordBot (https://github.com/koniooo/discord-schedule-bot, 0.1.0
 # Discord usually answers within a second; 10s also waits out a slow answer
 # while leaving room for the other requests in one Lambda run.
 REQUEST_TIMEOUT_SECONDS = 10
+# Message flag: post without push notifications or sounds (like "@silent").
+SUPPRESS_NOTIFICATIONS = 1 << 12
 
 # Discord's JSON error codes when a user can't receive DMs from the bot.
 # Both come with HTTP 403.
@@ -117,6 +119,7 @@ class MessageCreateRequest(TypedDict):
     content: ReadOnly[str]
     message_reference: ReadOnly[NotRequired[MessageReference]]
     poll: ReadOnly[NotRequired[PollCreateRequest]]
+    flags: ReadOnly[NotRequired[int]]
 
 
 def get_thread_id_started_from(message_id: MessageId) -> ChannelId:

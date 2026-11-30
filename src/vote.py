@@ -21,9 +21,9 @@ from vote_timing import VOTE_DURATION
 NO_AVAILABLE_DAY_TEXT = "どの日も難しい"
 
 VOTE_ANNOUNCEMENT_TEXT = (
-    "次回のスケジュールを決めるクポ～。ご投票お願いしますクポ。\n"
+    "次回のスケジュールを決めるくぽ～。ご投票お願いしますくぽ。\n"
     "\n"
-    "「この日は遅れるかも・まだわからない」といったコメントは、このメッセージにぶら下がってるスレッドへどうぞクポ。"
+    "「この日は遅れるかも・まだわからない」といったコメントは、このメッセージにぶら下がってるスレッドへどうぞくぽ。"
 )
 
 POLL_QUESTION_TEXT = "参加可能日 (22:00～23:30)"
@@ -138,11 +138,11 @@ def build_all_voted_report_message(
 ) -> MessageCreateRequest:
     expires_at_in_jst = poll_expires_at.astimezone(JST)
     content = (
-        f"{human_member_count}人全員が投票したクポ～\n"
+        f"{human_member_count}人全員が投票したくぽ～\n"
         f"{url}\n"
         "\n"
         f"ただ{format_date_with_weekday(expires_at_in_jst.date())}の"
-        f"{expires_at_in_jst.hour}時までは投票し直せるから気をつけてクポ～"
+        f"{expires_at_in_jst.hour}時までは投票し直せるから気をつけてくぽ～"
     )
     return MessageCreateRequest(content=content)
 
@@ -151,9 +151,9 @@ def _format_reminder_text(poll_expires_at: datetime) -> str:
     expires_at_in_jst = poll_expires_at.astimezone(JST)
     return (
         f"{format_date_with_weekday(expires_at_in_jst.date())}の"
-        f"{expires_at_in_jst.hour}時に投票を締め切るクポ～"
+        f"{expires_at_in_jst.hour}時に投票を締め切るくぽ～"
         "\n"
-        "それまでにご投票お願いしますクポ。"
+        "それまでにご投票お願いしますくぽ。"
     )
 
 
@@ -196,17 +196,17 @@ def build_deadline_report_message(
     human_non_voter_count = len(human_non_voters)
     human_voter_count = human_member_count - human_non_voter_count
     summary = (
-        f"{human_member_count}人全員が投票したクポ。"
+        f"{human_member_count}人全員が投票したくぽ。"
         if human_non_voter_count == 0
-        else f"{human_voter_count}/{human_member_count}人が投票したクポ。"
+        else f"{human_voter_count}/{human_member_count}人が投票したくぽ。"
     )
     mentions = " ".join(
         [f"<@{human_non_voter['user']['id']}>" for human_non_voter in human_non_voters]
     )
-    non_voter_ids_text = f"\n\n以下のメンバーが未投票だったクポ。\n{mentions}"
+    non_voter_ids_text = f"\n\n以下のメンバーが未投票だったくぽ。\n{mentions}"
 
     content = (
-        "投票が締め切られたクポ～\n"
+        "投票が締め切られたくぽ～\n"
         f"{summary}\n"
         f"{url}"
         f"{non_voter_ids_text if human_non_voter_count != 0 else ''}"

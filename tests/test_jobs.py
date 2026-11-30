@@ -810,11 +810,11 @@ def test_close_vote_dms_master_then_marks_vote_then_locks_thread(
             "2001",
             {
                 # Two humans: the bot member must not be counted.
-                "content": "投票が締め切られたクポ～\n"
-                "1/2人が投票したクポ。\n"
+                "content": "投票が締め切られたくぽ～\n"
+                "1/2人が投票したくぽ。\n"
                 "https://discord.com/channels/1001/3000\n"
                 "\n"
-                "以下のメンバーが未投票だったクポ。\n"
+                "以下のメンバーが未投票だったくぽ。\n"
                 "<@4002>"
             },
         )

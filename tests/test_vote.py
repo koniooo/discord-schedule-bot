@@ -304,10 +304,10 @@ def test_build_all_voted_report_message_shows_count_link_and_jst_deadline() -> N
         datetime(2026, 11, 24, 3, 0, tzinfo=UTC),
     ) == {
         "content": (
-            "8人全員が投票したクポ～\n"
+            "8人全員が投票したくぽ～\n"
             "https://discord.com/channels/1001/3000\n"
             "\n"
-            "ただ11/24 (火)の12時までは投票し直せるから気をつけてクポ～"
+            "ただ11/24 (火)の12時までは投票し直せるから気をつけてくぽ～"
         )
     }
 
@@ -351,8 +351,8 @@ def test_build_dm_reminder_message_shows_jst_deadline_and_vote_link() -> None:
         datetime(2026, 11, 24, 3, 0, tzinfo=UTC),
     ) == {
         "content": (
-            "11/24 (火)の12時に投票を締め切るクポ～\n"
-            "それまでにご投票お願いしますクポ。\n"
+            "11/24 (火)の12時に投票を締め切るくぽ～\n"
+            "それまでにご投票お願いしますくぽ。\n"
             "https://discord.com/channels/1001/2000/3000"
         )
     }
@@ -364,7 +364,7 @@ def test_build_vote_channel_reminder_message_replies_to_vote_message() -> None:
         datetime(2026, 11, 24, 3, 0, tzinfo=UTC),
     ) == {
         "content": (
-            "11/24 (火)の12時に投票を締め切るクポ～\nそれまでにご投票お願いしますクポ。"
+            "11/24 (火)の12時に投票を締め切るくぽ～\nそれまでにご投票お願いしますくぽ。"
         ),
         "message_reference": {"message_id": "3000"},
     }
@@ -428,11 +428,11 @@ def test_get_display_name_prefers_nick_then_global_name_then_username(
             ],
             {
                 # Mentions only, even when a member has a nick.
-                "content": "投票が締め切られたクポ～\n"
-                "5/8人が投票したクポ。\n"
+                "content": "投票が締め切られたくぽ～\n"
+                "5/8人が投票したくぽ。\n"
                 "https://discord.com/channels/1000/2000\n"
                 "\n"
-                "以下のメンバーが未投票だったクポ。\n"
+                "以下のメンバーが未投票だったくぽ。\n"
                 "<@4001> <@4002> <@4005>"
             },
             id="some_members_did_not_vote",
@@ -440,8 +440,8 @@ def test_get_display_name_prefers_nick_then_global_name_then_username(
         pytest.param(
             [],
             {
-                "content": "投票が締め切られたクポ～\n"
-                "8人全員が投票したクポ。\n"
+                "content": "投票が締め切られたくぽ～\n"
+                "8人全員が投票したくぽ。\n"
                 "https://discord.com/channels/1000/2000"
             },
             id="everyone_voted",

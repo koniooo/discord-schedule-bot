@@ -40,7 +40,7 @@ def fake_jobs(monkeypatch: pytest.MonkeyPatch) -> FakeJobs:
         monkeypatch.setattr(lambda_function, job, fake.make(job))
     monkeypatch.setenv("DISCORD_BOT_TOKEN", "dummy-token")
     monkeypatch.setenv("DISCORD_GUILD_ID", "1001")
-    monkeypatch.setenv("DISCORD_CHANNEL_ID", "2000")
+    monkeypatch.setenv("DISCORD_VOTE_CHANNEL_ID", "2000")
     monkeypatch.setenv("DISCORD_MASTER_USER_ID", "4003")
     monkeypatch.setenv("LOG_LEVEL", "INFO")
     return fake

@@ -13,7 +13,7 @@ def main() -> None:
     load_dotenv()
     logging.basicConfig(level=get_log_level())
     token = get_required_env("DISCORD_BOT_TOKEN")
-    channel_id = ChannelId(get_required_env("DISCORD_CHANNEL_ID"))
+    channel_id = ChannelId(get_required_env("DISCORD_VOTE_CHANNEL_ID"))
 
     start_vote(token, channel_id, datetime.now(JST).date())
 

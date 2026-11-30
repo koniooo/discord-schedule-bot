@@ -22,6 +22,8 @@ python -m pip install tzdata --target "$build_dir" --no-compile --quiet
 
 # Each top-level file and folder is stored under its own name, at the ZIP root.
 python -m zipfile --create "$zip_file" "$build_dir"/*
+# The ZIP is all we need; drop the copied files so tools don't check stale code.
+rm --recursive --force "$build_dir"
 
 # Show the .py files at the ZIP root; lambda_function.py must be among them.
 # (grep reads the whole list; head would close the pipe early, and with

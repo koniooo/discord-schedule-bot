@@ -10,37 +10,43 @@ from discord_api import (
 from env_file import load_env_file_from_args
 
 ACTIVITIES_BY_CATEGORY = {
-    "バトル系": [
+    "⚔️ バトル系 ⚔️": [
         "ルレ：レベリング",
-        "ルレ：ハイレベリング",
         "ルレ：討伐・討滅戦",
         "ルレ：メインクエスト",
         "ルレ：アライアンスレイド",
         "フロントライン",
         "アチーブメント対象FATE（ベヒーモス等）",
         "ギルドオーダーコンプ",
+        "青魔道士ラーニング",
         "討伐手帳",
-        "探検手帳",
+        "モブハント",
     ],
-    "非バトル系": [
+    "🎲 非バトル系 🎲": [
         "キーバウンド・ブロウラー（タイピング）",
-        "ドマ式麻雀",
         "チョコボレース：カスタムレース",
         "トリプルトライアド：カスタムトーナメント",
+        "ドマ式麻雀",
         "トレジャーハント（宝の地図）",
         "ゾディアックウェポン製作",
         "アニマウェポン製作",
-        "青魔道士ラーニング",
+        "探検手帳",
         "SS・ミラプリ",
         "雑談",
     ],
-    "挑戦済み蛮神戦（通常アイテムレベルシンク）": [
+    "🐉 挑戦済み討滅・討伐戦 🐉": [
         "極ガルーダ",
         "極タイタン",
         "極イフリート",
         "極シヴァ",
+        "究極幻想 アルテマウェポン破壊作戦",
+        "アシエン・ナプリアレス",
+        "オーディン",
     ],
 }
+
+POLL_INTRO = "サブ活動候補アンケート：やってみたいやついくつでも！"
+POLL_DURATION_HOURS = 24
 
 
 def build_poll_answers_from(activities: list[str]) -> list[PollAnswer]:
@@ -56,7 +62,7 @@ def build_polls_from(
             question={"text": category},
             answers=build_poll_answers_from(activities),
             allow_multiselect=True,
-            duration=24,
+            duration=POLL_DURATION_HOURS,
         )
         polls.append(poll)
     return polls
@@ -71,7 +77,10 @@ def main() -> None:
     post_message(
         token,
         channel_id,
-        body=MessageCreateRequest(content="サブ活動候補", poll=first_poll),
+        body=MessageCreateRequest(
+            content=POLL_INTRO,
+            poll=first_poll,
+        ),
     )
     for poll in other_polls:
         post_message(

@@ -49,8 +49,8 @@ select = [
     "DTZ",
     "RUF",
 ]
-# Full-width "～", "：", "（" and "）" are intended in the Japanese messages.
-allowed-confusables = ["～", "：", "（", "）"]
+# Full-width punctuation is intended in the Japanese messages.
+allowed-confusables = ["～", "：", "（", "）", "！"]
 
 [tool.pyright]
 include = ["."]

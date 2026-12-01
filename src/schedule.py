@@ -1,9 +1,10 @@
 """Date and time helpers for the vote schedule. Weeks start on Monday (ISO 8601)."""
 
-from datetime import date, timedelta
-from zoneinfo import ZoneInfo
+from datetime import date, timedelta, timezone
 
-JST = ZoneInfo("Asia/Tokyo")
+# Japan has had no daylight saving time since 1951,
+# so a fixed +9:00 is exact and needs no time zone database (tzdata).
+JST = timezone(timedelta(hours=9), "JST")
 
 _WEEKDAY_NAMES = ("月", "火", "水", "木", "金", "土", "日")
 

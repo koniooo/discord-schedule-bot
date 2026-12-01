@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Build build/lambda.zip for the AWS Lambda function.
 #
-# The ZIP holds src/*.py and the tzdata package at its root, so the Lambda
-# handler setting lambda_function.lambda_handler finds lambda_function.py.
-# Run it from anywhere with the project's virtual environment active:
+# The ZIP holds src/*.py at its root, so the Lambda handler setting
+# lambda_function.lambda_handler finds lambda_function.py.
+# Run it from anywhere with a real Python 3 as `python` on the PATH, e.g. with
+# the project's virtual environment active:
 #   bash scripts/build_lambda_zip.sh
 set -o errexit -o nounset -o pipefail
 
@@ -18,9 +19,8 @@ rm --recursive --force "$build_dir" "$zip_file"
 mkdir --parents "$build_dir"
 
 cp src/*.py "$build_dir/"
-python -m pip install tzdata --target "$build_dir" --no-compile --quiet
 
-# Each top-level file and folder is stored under its own name, at the ZIP root.
+# Each file is stored under its own name, at the ZIP root.
 python -m zipfile --create "$zip_file" "$build_dir"/*
 # The ZIP is all we need; drop the copied files so tools don't check stale code.
 rm --recursive --force "$build_dir"

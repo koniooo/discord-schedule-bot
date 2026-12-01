@@ -1,5 +1,3 @@
-from dotenv import load_dotenv
-
 from config import get_required_env
 from discord_api import (
     SUPPRESS_NOTIFICATIONS,
@@ -9,6 +7,7 @@ from discord_api import (
     PollCreateRequest,
     post_message,
 )
+from env_file import load_env_file_from_args
 
 ACTIVITIES_BY_CATEGORY = {
     "バトル系": [
@@ -64,7 +63,7 @@ def build_polls_from(
 
 
 def main() -> None:
-    load_dotenv()
+    load_env_file_from_args()
     token = get_required_env("DISCORD_BOT_TOKEN")
     channel_id = ChannelId(get_required_env("DISCORD_SIDE_ACTIVITY_CHANNEL_ID"))
 

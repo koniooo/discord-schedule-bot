@@ -1,15 +1,14 @@
 import logging
 from datetime import UTC, datetime
 
-from dotenv import load_dotenv
-
 from config import get_log_level, get_required_env
 from discord_api import ChannelId, GuildId, UserId
+from env_file import load_env_file_from_args
 from jobs import close_vote
 
 
 def main() -> None:
-    load_dotenv()
+    load_env_file_from_args()
     logging.basicConfig(level=get_log_level())
     token = get_required_env("DISCORD_BOT_TOKEN")
     channel_id = ChannelId(get_required_env("DISCORD_VOTE_CHANNEL_ID"))

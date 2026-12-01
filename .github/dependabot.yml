@@ -10,10 +10,13 @@ updates:
       interval: "monthly"
 
   # The packages in pyproject.toml. They use ">=" lower bounds, which already
-  # allow newer versions; "increase" raises the bound so each update shows up
-  # as a PR.
+  # allow newer versions; "increase" raises the bounds, and the group puts all
+  # the updates into one PR.
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
       interval: "monthly"
     versioning-strategy: increase
+    groups:
+      python-packages:
+        patterns: ["*"]

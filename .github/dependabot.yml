@@ -1,0 +1,19 @@
+# Dependabot opens a PR when a dependency has a new version.
+# Merging such a PR into main is a push, so it also deploys to Lambda
+# after the checks pass.
+version: 2
+updates:
+  # The actions pinned in .github/workflows (e.g. actions/checkout@v7).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+
+  # The packages in pyproject.toml. They use ">=" lower bounds, which already
+  # allow newer versions; "increase" raises the bound so each update shows up
+  # as a PR.
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    versioning-strategy: increase

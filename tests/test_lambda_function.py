@@ -7,6 +7,7 @@ import pytest
 
 import lambda_function
 from lambda_function import ScheduledJobEvent, lambda_handler
+from vote_timing import BREAK_PERIODS
 
 type JobCall = tuple[str, tuple[object, ...]]
 
@@ -63,7 +64,7 @@ def test_lambda_handler_runs_start_vote_with_scheduled_jst_date(
     lambda_handler({"job": "start_vote", "scheduled_time": scheduled_time}, None)
 
     assert fake_jobs.calls == [
-        ("start_vote", ("dummy-token", "2000", expected_today)),
+        ("start_vote", ("dummy-token", "2000", expected_today, BREAK_PERIODS)),
     ]
 
 

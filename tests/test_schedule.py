@@ -9,7 +9,12 @@ from schedule import (
     get_nearest_monday,
     get_seven_days_from,
     get_week_after_nearest_monday,
+    remove_break_days,
 )
+
+# Monday 12/21 to Sunday 12/27, 2026.
+WEEK_BEFORE_NEW_YEAR = get_seven_days_from(date(2026, 12, 21))
+NEW_YEAR_BREAK = (date(2026, 12, 26), date(2027, 1, 5))
 
 
 @pytest.mark.parametrize(
@@ -107,3 +112,68 @@ def test_format_date_range_shows_end_month_only_when_different(
     start: date, end: date, expected_label: str
 ) -> None:
     assert format_date_range(start, end) == expected_label
+
+
+@pytest.mark.parametrize(
+    ("days", "break_periods", "expected_days"),
+    [
+        pytest.param(
+            WEEK_BEFORE_NEW_YEAR,
+            [NEW_YEAR_BREAK],
+            WEEK_BEFORE_NEW_YEAR[:5],  # Mon 12/21 to Fri 12/25
+            id="break_covers_end_of_week",
+        ),
+        pytest.param(
+            get_seven_days_from(date(2027, 1, 4)),
+            [NEW_YEAR_BREAK],
+            get_seven_days_from(date(2027, 1, 4))[2:],  # Wed 1/6 to Sun 1/10
+            id="break_covers_start_of_week",
+        ),
+        pytest.param(
+            get_seven_days_from(date(2026, 12, 28)),
+            [NEW_YEAR_BREAK],
+            [],
+            id="break_covers_whole_week",
+        ),
+        pytest.param(
+            WEEK_BEFORE_NEW_YEAR,
+            [(date(2026, 12, 23), date(2026, 12, 24))],
+            WEEK_BEFORE_NEW_YEAR[:2] + WEEK_BEFORE_NEW_YEAR[4:],
+            id="break_in_middle_of_week",
+        ),
+        pytest.param(
+            WEEK_BEFORE_NEW_YEAR,
+            [
+                (date(2026, 12, 21), date(2026, 12, 21)),
+                (date(2026, 12, 27), date(2026, 12, 27)),
+            ],
+            WEEK_BEFORE_NEW_YEAR[1:6],  # Tue 12/22 to Sat 12/26
+            id="two_breaks",
+        ),
+        pytest.param(
+            WEEK_BEFORE_NEW_YEAR,
+            [(date(2026, 12, 10), date(2026, 12, 20))],
+            WEEK_BEFORE_NEW_YEAR,
+            id="break_ends_day_before_first_day",
+        ),
+        pytest.param(
+            WEEK_BEFORE_NEW_YEAR,
+            [(date(2026, 12, 28), date(2027, 1, 5))],
+            WEEK_BEFORE_NEW_YEAR,
+            id="break_starts_day_after_last_day",
+        ),
+        pytest.param(
+            WEEK_BEFORE_NEW_YEAR,
+            [(date(2026, 12, 24), date(2026, 12, 24))],
+            WEEK_BEFORE_NEW_YEAR[:3] + WEEK_BEFORE_NEW_YEAR[4:],
+            id="one_day_break",
+        ),
+        pytest.param(WEEK_BEFORE_NEW_YEAR, [], WEEK_BEFORE_NEW_YEAR, id="no_breaks"),
+    ],
+)
+def test_remove_break_days_leaves_out_days_in_any_break_including_both_ends(
+    days: list[date],
+    break_periods: list[tuple[date, date]],
+    expected_days: list[date],
+) -> None:
+    assert remove_break_days(days, break_periods) == expected_days

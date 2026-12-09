@@ -6,6 +6,7 @@ from config import get_log_level, get_required_env
 from discord_api import ChannelId, GuildId, UserId
 from jobs import close_vote, report_if_all_voted, send_reminders, start_vote
 from schedule import JST
+from vote_timing import BREAK_PERIODS
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +42,7 @@ def lambda_handler(event: ScheduledJobEvent, _context: object) -> None:
         case "start_vote":
             scheduled_at = datetime.fromisoformat(scheduled_time)
             today = scheduled_at.astimezone(JST).date()
-            start_vote(token, channel_id, today)
+            start_vote(token, channel_id, today, BREAK_PERIODS)
         case "report_if_all_voted":
             report_if_all_voted(
                 token, guild_id, channel_id, master_user_id, datetime.now(UTC)

@@ -21,7 +21,7 @@ from discord_api import (
     UserId,
 )
 from jobs import close_vote, report_if_all_voted, send_reminders, start_vote
-from schedule import get_week_after_nearest_monday
+from schedule import get_seven_days_from, get_week_after_nearest_monday
 from vote import build_poll_answers, build_vote_message
 
 type Call = tuple[object, ...]
@@ -200,7 +200,7 @@ def answer_texts_for(today: date) -> list[str]:
 
 
 def run_start_vote() -> None:
-    start_vote("dummy-token", ChannelId("2000"), START_VOTE_TODAY)
+    start_vote("dummy-token", ChannelId("2000"), START_VOTE_TODAY, [])
 
 
 def test_start_vote_posts_vote_message_and_starts_comment_thread(
@@ -302,6 +302,47 @@ def test_start_vote_raises_when_starting_thread_fails(
         "post_message",
         "start_thread_from_message",
     ]
+
+
+NEW_YEAR_BREAK = (date(2026, 12, 26), date(2027, 1, 5))
+
+
+def test_start_vote_leaves_break_days_out_of_the_vote(
+    fake_discord: FakeDiscord, caplog: pytest.LogCaptureFixture
+) -> None:
+    fake_discord.messages = []
+    caplog.set_level(logging.INFO, logger="jobs")
+
+    # Sun 12/13: the vote is for Mon 12/21 - Sun 12/27; 12/26 and 12/27 are off.
+    start_vote("dummy-token", ChannelId("2000"), date(2026, 12, 13), [NEW_YEAR_BREAK])
+
+    days_before_break = get_seven_days_from(date(2026, 12, 21))[:5]  # 12/21 - 12/25
+    assert fake_discord.posted_messages == [
+        ("2000", build_vote_message(days_before_break))
+    ]
+    assert fake_discord.calls[-1] == (
+        "start_thread_from_message",
+        "2000",
+        "3001",
+        "12/21-25 💬コメント",
+        10080,
+    )
+    assert caplog.messages == [
+        "Vote 3001 (12/21-25): posted",
+        "Vote 3001 (12/21-25): started thread '12/21-25 💬コメント'",
+    ]
+
+
+def test_start_vote_posts_nothing_when_every_day_is_a_break(
+    fake_discord: FakeDiscord, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO, logger="jobs")
+
+    # Sun 12/20: the vote would be for Mon 12/28 - Sun 1/3, all inside the break.
+    start_vote("dummy-token", ChannelId("2000"), date(2026, 12, 20), [NEW_YEAR_BREAK])
+
+    assert fake_discord.calls == []
+    assert caplog.messages == ["Week 12/28-1/3: every day is a break; no vote posted"]
 
 
 def run_report_if_all_voted(now: datetime) -> None:

@@ -26,7 +26,7 @@ from discord_api import (
     post_message,
     start_thread_from_message,
 )
-from schedule import format_date_range, get_week_after_nearest_monday
+from schedule import format_date_range, get_week_after_nearest_monday, remove_break_days
 from vote import (
     ALL_VOTED_REPORTED_EMOJI,
     COMMENT_THREAD_AUTO_ARCHIVE_MINUTES,
@@ -119,13 +119,27 @@ def _choose_report_url(
     return format_message_url(guild_id, channel_id, vote_message["id"])
 
 
-def start_vote(token: str, channel_id: ChannelId, today: date) -> None:
+def start_vote(
+    token: str,
+    channel_id: ChannelId,
+    today: date,
+    break_periods: list[tuple[date, date]],
+) -> None:
     """Post this week's vote and start its comment thread.
+
+    Days in a break period are left out of the candidates; if every day is a
+    break, nothing is posted.
 
     If an earlier run already posted this week's vote, reuse it and only
     start the thread if it's missing, so a retried run never posts twice.
     """
-    candidate_days = get_week_after_nearest_monday(today)
+    week_days = get_week_after_nearest_monday(today)
+    candidate_days = remove_break_days(week_days, break_periods)
+    if not candidate_days:
+        week_range = format_date_range(week_days[0], week_days[-1])
+        logger.info("Week %s: every day is a break; no vote posted", week_range)
+        return
+
     date_range = format_date_range(candidate_days[0], candidate_days[-1])
     channel_messages = get_channel_messages(token, channel_id)
     bot_id = get_current_user(token)["id"]

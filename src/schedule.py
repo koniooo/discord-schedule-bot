@@ -47,3 +47,17 @@ def format_date_range(start: date, end: date) -> str:
     start_label = f"{start.month}/{start.day}"
     end_label = f"{end.month}/{end.day}" if start.month != end.month else f"{end.day}"
     return f"{start_label}-{end_label}"
+
+
+def remove_break_days(
+    days: list[date], break_periods: list[tuple[date, date]]
+) -> list[date]:
+    """Return the days that fall in none of the break periods.
+
+    Each period is (first day, last day), both included.
+    """
+
+    def is_on_break(day: date) -> bool:
+        return any(start <= day <= end for start, end in break_periods)
+
+    return [day for day in days if not is_on_break(day)]

@@ -10,4 +10,4 @@ VOTE_DURATION = timedelta(days=2)
 
 # The group's breaks, from the first to the last day (both included);
 # start_vote leaves these days out of the candidates.
-BREAK_PERIODS: list[tuple[date, date]] = [(date(2026, 12, 26), date(2027, 1, 5))]
+BREAK_PERIODS: list[tuple[date, date]] = [(date(2026, 12, 21), date(2027, 1, 5))]
